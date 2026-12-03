@@ -349,7 +349,7 @@ def archive_page(lang):
 <title>{page_title}</title>
 <meta name="description" content="{description}">
 <meta name="theme-color" content="#f3f8fc">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script src="archive.js?v=1" defer>
 </script>
