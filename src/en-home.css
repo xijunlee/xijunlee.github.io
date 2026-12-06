@@ -1,9 +1,15 @@
-/* Compact the English desktop masthead without changing other page layouts. */
+/* Balance the English desktop portrait, biography and recruiting panel. */
 @media (min-width:1200px){
   body[data-lang="en"] .hero-refined{grid-template-columns:minmax(0,1fr) 20rem;gap:2rem}
   body[data-lang="en"] .hero-refined .hero-copy{justify-content:flex-start}
-  body[data-lang="en"] .hero-profile{grid-template-columns:13.5rem minmax(0,1fr);column-gap:1.5rem}
+  body[data-lang="en"] .hero-profile{grid-template-columns:11rem minmax(0,1fr);column-gap:1.5rem;align-items:start}
   body[data-lang="en"] .hero-refined .experience-strip{margin-top:1.5rem;column-gap:1rem}
   body[data-lang="en"] .hero-refined .experience-item{align-items:start}
   body[data-lang="en"] .hero-refined .experience-logo{align-self:center}
+  body[data-lang="en"] .hero-refined .recruit-body{padding:1.25rem}
+  body[data-lang="en"] .hero-refined .recruit-body h2{margin-top:.5rem}
+  body[data-lang="en"] .hero-refined .recruit-body p{margin-top:.5rem}
+  body[data-lang="en"] .hero-refined .position-list{margin-top:.875rem;margin-bottom:.875rem}
+  body[data-lang="en"] .hero-refined .position-list>span{padding-block:.375rem}
+  body[data-lang="en"] .hero-refined .recruit-links.recruit-links-stacked .button{padding-block:.5rem}
 }
