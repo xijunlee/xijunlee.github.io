@@ -1,0 +1,9 @@
+/* Compact the English desktop masthead without changing other page layouts. */
+@media (min-width:1200px){
+  body[data-lang="en"] .hero-refined{grid-template-columns:minmax(0,1fr) 20rem;gap:2rem}
+  body[data-lang="en"] .hero-refined .hero-copy{justify-content:flex-start}
+  body[data-lang="en"] .hero-profile{grid-template-columns:13.5rem minmax(0,1fr);column-gap:1.5rem}
+  body[data-lang="en"] .hero-refined .experience-strip{margin-top:1.5rem;column-gap:1rem}
+  body[data-lang="en"] .hero-refined .experience-item{align-items:start}
+  body[data-lang="en"] .hero-refined .experience-logo{align-self:center}
+}
