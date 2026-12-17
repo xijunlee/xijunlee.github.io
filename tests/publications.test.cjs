@@ -8,10 +8,51 @@ const root = path.join(__dirname, '..');
 const phyworld = 'PhyWorld: Unified Semantic and Physical Reasoning for Physics-Native 3D Scene Generation';
 const cpuPower = 'Cutting CPU Power Without Missing Tails for Polling-Based I/O Frameworks';
 const spacecraft = 'Evidence-Constrained Agentic Workflow for Fault-Pair Localization in Controlled Spacecraft Simulations';
+const reasoning = 'To Think or Not to Think: Allocating Reasoning Where It Helps';
 const dataContext = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'dist/data.js'), 'utf8'), dataContext);
 const papers = dataContext.window.ACADEMIC_DATA.papers;
 const plain = html => html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+
+test('ICLR 2027 acceptance promotes the existing preprint once and preserves confirmed authorship', () => {
+  const matches = papers.filter(paper => paper.title === reasoning);
+  assert.equal(matches.length, 1);
+  const paper = matches[0];
+  assert.equal(paper.venue, 'ICLR');
+  assert.equal(paper.year, 2027);
+  assert.equal(paper.rank, 'A');
+  assert.equal(paper.corresponding, true);
+  assert.equal(paper.oral, false);
+  assert.equal(paper.spotlight, false);
+  assert.equal(plain(paper.authors_html), 'Zhengdong He, Yunfan Zhou, Jianguo Yao, Haibing Guan, Xijun Li#');
+  assert.equal(paper.links[0].href, 'https://arxiv.org/abs/2609.29664');
+});
+
+test('ICLR acceptance updates bilingual recent news, student outcomes and both student records', () => {
+  for (const [home, archive, language] of [['index.html', 'archive-zh.html', 'zh'], ['en.html', 'archive.html', 'en']]) {
+    const html = fs.readFileSync(path.join(root, 'dist', home), 'utf8');
+    const news = html.match(/<section[^>]*id="news"[\s\S]*?<\/section>/)[0];
+    const latest = news.match(/<a class="news-row"[^>]*>[\s\S]*?<\/a>/)[0];
+    assert.ok(latest.includes('datetime="2026-12-17"'));
+    for (const phrase of ['ICLR 2027', 'Zhengdong', 'Yunfan', language === 'zh' ? '通讯作者' : 'corresponding author']) assert.ok(latest.includes(phrase));
+    assert.ok(html.match(/<div class="student-outcomes">[\s\S]*?<\/section>/)[0].includes('ICLR 2027'));
+    const record = fs.readFileSync(path.join(root, 'dist', archive), 'utf8');
+    const archivedNews = record.match(/<section[^>]*data-archive-key="News"[\s\S]*?<\/section>/)[0];
+    assert.ok(archivedNews.includes(reasoning));
+    assert.ok(archivedNews.includes('[12-17-2026]'));
+    const students = record.match(/<section[^>]*data-archive-key="Supervised and Co-supervised Students"[\s\S]*?<\/section>/)[0];
+    for (const name of ['Zhengdong He', 'Yunfan Zhou']) {
+      const entry = [...students.matchAll(/<li><p>[\s\S]*?<\/p>\s*<\/li>/g)].map(match => match[0]).find(item => item.includes(name));
+      assert.ok(entry.includes('<b>ICLR</b> 2027'));
+    }
+    const { list, buttons } = renderHomepage(language);
+    assert.ok(list.innerHTML.includes(reasoning));
+    const article = [...list.innerHTML.matchAll(/<article class="paper">[\s\S]*?<\/article>/g)].map(match => match[0]).find(item => item.includes(reasoning));
+    assert.ok(article.includes(language === 'zh' ? '# 通讯作者' : '# Corresponding author'));
+    buttons.find(button => button.dataset.filter === 'other').click();
+    assert.ok(!list.innerHTML.includes(reasoning));
+  }
+});
 
 test('new papers preserve exact titles, author order, confirmed CCF ranks and presentation metadata', () => {
   const dai = papers.filter(paper => paper.title === phyworld);
@@ -37,18 +78,18 @@ test('new papers preserve exact titles, author order, confirmed CCF ranks and pr
 
 test('publication totals and both homepage counters update while preprints remain separate', () => {
   const publications = papers.filter(paper => paper.venue !== 'Preprint');
-  assert.equal(publications.length, 41);
-  assert.equal(papers.filter(paper => paper.venue === 'Preprint').length, 20);
-  for (const [rank, count] of [['A', 24], ['B', 4], ['C', 5], ['other', 8]]) {
+  assert.equal(publications.length, 42);
+  assert.equal(papers.filter(paper => paper.venue === 'Preprint').length, 19);
+  for (const [rank, count] of [['A', 25], ['B', 4], ['C', 5], ['other', 8]]) {
     assert.equal(publications.filter(paper => paper.rank === rank).length, count);
   }
   for (const page of ['index.html', 'en.html']) {
     const html = fs.readFileSync(path.join(root, 'dist', page), 'utf8');
-    assert.match(html, /<strong>41<span>/);
-    assert.match(html, /id="metric-ccf">24<span>/);
+    assert.match(html, /<strong>42<span>/);
+    assert.match(html, /id="metric-ccf">25<span>/);
     assert.match(html, page === 'index.html' ? /B 类 4 篇 \/ C 类 5 篇/ : /4 B \/ 5 C publications/);
-    assert.ok(html.includes(page === 'index.html' ? '全部 23 条动态' : 'All 23 updates'));
-    assert.ok(html.includes('data.js?v=6'));
+    assert.ok(html.includes(page === 'index.html' ? '全部 24 条动态' : 'All 24 updates'));
+    assert.ok(html.includes('data.js?v=7'));
     assert.ok(html.includes('app.js?v=3'));
   }
 });
@@ -57,8 +98,8 @@ test('both homepages retain four latest news items and archives preserve confirm
   for (const page of ['index.html', 'en.html']) {
     const html = fs.readFileSync(path.join(root, 'dist', page), 'utf8');
     const news = html.match(/<section[^>]*id="news"[\s\S]*?<\/section>/)[0];
-    assert.deepEqual([...news.matchAll(/datetime="([^"]+)"/g)].map(match => match[1]), ['2026-11-08', '2026-10-21', '2026-10-10', '2026-09-17']);
-    assert.ok(news.includes('PhyWorld'));
+    assert.deepEqual([...news.matchAll(/datetime="([^"]+)"/g)].map(match => match[1]), ['2026-12-17', '2026-11-08', '2026-10-21', '2026-10-10']);
+    assert.ok(news.includes('ICLR 2027'));
   }
   for (const page of ['archive-zh.html', 'archive.html']) {
     const html = fs.readFileSync(path.join(root, 'dist', page), 'utf8');
@@ -86,7 +127,7 @@ test('ICML 2027 invitation is published consistently without claiming acceptance
     const archiveHtml = fs.readFileSync(path.join(root, 'dist', archive), 'utf8');
     const archiveNews = archiveHtml.match(/<section[^>]*data-archive-key="News"[\s\S]*?<\/section>/)[0];
     const items = [...archiveNews.matchAll(/<li><p>([\s\S]*?)<\/p>\s*<\/li>/g)];
-    assert.equal(items.length, 23);
+    assert.equal(items.length, 24);
     assert.equal(plain(items.find(item => item[1].includes('[10-21-2026]'))[1]), `[10-21-2026] ${message}`);
     assert.equal((plain(archiveNews).match(/ICML 2027/g) || []).length, 1);
     assert.doesNotMatch(plain(firstRow + archiveNews), /Dear Xijun|formatting and anonymity|AI tools|We invite you/);
@@ -151,10 +192,10 @@ test('IEEE Access article preserves publication metadata and the confirmed corre
 for (const [language, archive] of [['zh', 'archive-zh.html'], ['en', 'archive.html']]) {
   test(`${language}: IEEE Access Early Access and corresponding-author labels survive homepage filtering`, () => {
     const { list, buttons, status } = renderHomepage(language);
-    assert.match(status.textContent, /24/);
+    assert.match(status.textContent, /25/);
     for (const filter of ['other', 'all']) {
       buttons.find(button => button.dataset.filter === filter).click();
-      assert.match(status.textContent, filter === 'other' ? /28/ : /61/);
+      assert.match(status.textContent, filter === 'other' ? /27/ : /61/);
       const article = [...list.innerHTML.matchAll(/<article class="paper">[\s\S]*?<\/article>/g)]
         .map(match => match[0]).find(markup => markup.includes(spacecraft));
       assert.ok(article);
@@ -173,7 +214,7 @@ for (const [language, archive] of [['zh', 'archive-zh.html'], ['en', 'archive.ht
     assert.ok(entry.includes('https://ieeexplore.ieee.org/document/11769461'));
     const news = html.match(/<section[^>]*data-archive-key="News"[\s\S]*?<\/section>/)[0];
     assert.ok(!news.includes(spacecraft));
-    assert.equal((news.match(/<li>/g) || []).length, 23);
+    assert.equal((news.match(/<li>/g) || []).length, 24);
   });
 }
 
@@ -182,7 +223,7 @@ for (const language of ['zh', 'en']) {
     const { list, buttons, status } = renderHomepage(language);
     assert.ok(list.innerHTML.includes(cpuPower));
     assert.ok(list.innerHTML.includes(language === 'zh' ? '2027 · 春季轮' : '2027 · Spring'));
-    assert.match(status.textContent, /24/);
+    assert.match(status.textContent, /25/);
     const staticHtml = fs.readFileSync(path.join(root, 'dist', language === 'zh' ? 'index.html' : 'en.html'), 'utf8');
     assert.ok(staticHtml.includes(language === 'zh' ? '2027 · 春季轮' : '2027 · Spring'));
     buttons.find(button => button.dataset.filter === 'C').click();

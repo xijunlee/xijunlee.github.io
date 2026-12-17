@@ -13,6 +13,8 @@ const section = (html, key) => [...html.matchAll(/<section\b[^>]*data-archive-ke
 const context = { window: {} };
 vm.runInNewContext(read('data.js'), context);
 const papers = context.window.ACADEMIC_DATA.papers;
+const promotedTitle = 'To Think or Not to Think: Allocating Reasoning Where It Helps';
+const remainingAdded = audit.added.filter(paper => paper.title !== promotedTitle);
 
 test('Scholar audit covers the complete profile and accounts for every preprint candidate', () => {
   assert.equal(audit.scholarRows, 60);
@@ -21,7 +23,7 @@ test('Scholar audit covers the complete profile and accounts for every preprint 
   assert.equal(audit.added.filter(p => p.id).length, 8);
   assert.equal(audit.preprintCandidates, audit.added.length + audit.alreadyPresent.length + audit.alreadyAccepted.length);
   assert.equal(papers.length, 61);
-  assert.equal(papers.filter(p => p.venue === 'Preprint').length, 20);
+  assert.equal(papers.filter(p => p.venue === 'Preprint').length, 19);
   assert.equal(new Set(papers.map(p => p.id)).size, papers.length);
   const vla = papers.filter(p => p.title === audit.alreadyAccepted[0].title);
   assert.equal(vla.length, 1);
@@ -29,15 +31,17 @@ test('Scholar audit covers the complete profile and accounts for every preprint 
   assert.equal(vla[0].rank, 'A');
 });
 
-test('new preprints preserve verified titles, full author order, years and primary-source links', () => {
+test('audited papers preserve their sources and authors when promoted from preprint to publication', () => {
   for (const expected of audit.added) {
     const matches = papers.filter(p => p.title === expected.title);
     assert.equal(matches.length, 1, expected.title);
     const paper = matches[0];
-    assert.equal(paper.venue, 'Preprint');
-    assert.equal(paper.rank, 'other');
-    assert.equal(paper.year, expected.year);
-    assert.equal(plain(paper.authors_html), expected.authors.join(', '));
+    const promoted = expected.title === promotedTitle;
+    assert.equal(paper.venue, promoted ? 'ICLR' : 'Preprint');
+    assert.equal(paper.rank, promoted ? 'A' : 'other');
+    assert.equal(paper.year, promoted ? 2027 : expected.year);
+    assert.equal(plain(paper.authors_html).replace(/#$/, ''), expected.authors.join(', '));
+    if (promoted) assert.equal(paper.corresponding, true);
     assert.ok(paper.authors_html.includes('<b>Xijun Li</b>'));
     assert.equal(paper.links[0].href, expected.url);
     assert.equal(paper.links[0].label, expected.label);
@@ -47,12 +51,13 @@ test('new preprints preserve verified titles, full author order, years and prima
 });
 
 for (const [page, language] of [['archive-zh.html', 'zh'], ['archive.html', 'en']]) {
-  test(`${language}: complete archive adds nine records without replacing old preprints or adding news`, () => {
+  test(`${language}: archive keeps the audit records and moves accepted papers out of preprints`, () => {
     const html = read(page);
     const preprints = section(html, 'Preprint');
     const entries = [...preprints.matchAll(/<li><p>([\s\S]*?)<\/p>\s*<\/li>/g)].map(m => m[1]);
-    assert.equal(entries.length, 20);
-    for (const [i, expected] of audit.added.entries()) {
+    assert.equal(entries.length, 19);
+    assert.ok(!preprints.includes(promotedTitle));
+    for (const [i, expected] of remainingAdded.entries()) {
       assert.ok(plain(entries[i]).includes(expected.title));
       assert.ok(entries[i].includes(`<span class="preprint-year">${expected.year}</span>`));
       assert.ok(entries[i].includes(`href="${expected.url}" target="_blank" rel="noopener noreferrer"`));
@@ -61,8 +66,8 @@ for (const [page, language] of [['archive-zh.html', 'zh'], ['archive.html', 'en'
       assert.ok(preprints.includes(oldId), oldId);
     }
     const news = section(html, 'News');
-    assert.equal((news.match(/<li>/g) || []).length, 23);
-    for (const paper of audit.added) assert.ok(!plain(news).includes(paper.title));
+    assert.equal((news.match(/<li>/g) || []).length, 24);
+    for (const paper of remainingAdded) assert.ok(!plain(news).includes(paper.title));
   });
 }
 
@@ -86,10 +91,12 @@ function homepage(language) {
 for (const language of ['zh', 'en']) {
   test(`${language}: homepage filters expose every new preprint with correct counters and years`, () => {
     const { list, status, buttons } = homepage(language);
-    assert.match(status.textContent, /24/);
+    assert.match(status.textContent, /25/);
+    assert.ok(list.innerHTML.includes(promotedTitle));
     buttons.find(b => b.dataset.filter === 'other').click();
-    assert.match(status.textContent, /28/);
-    for (const p of audit.added) {
+    assert.match(status.textContent, /27/);
+    assert.ok(!list.innerHTML.includes(promotedTitle));
+    for (const p of remainingAdded) {
       assert.ok(list.innerHTML.includes(p.title));
       assert.ok(list.innerHTML.includes(`href="${p.url}"`));
       assert.ok(list.innerHTML.includes(`<div class="paper-year">${p.year}</div>`));
@@ -98,10 +105,10 @@ for (const language of ['zh', 'en']) {
     buttons.find(b => b.dataset.filter === 'all').click();
     assert.match(status.textContent, /61/);
     const html = read(language === 'zh' ? 'index.html' : 'en.html');
-    assert.ok(html.includes(language === 'zh' ? '另有 20 篇预印本与技术报告' : 'Plus 20 preprints and technical reports'));
-    assert.ok(html.includes('data.js?v=6'));
+    assert.ok(html.includes(language === 'zh' ? '另有 19 篇预印本与技术报告' : 'Plus 19 preprints and technical reports'));
+    assert.ok(html.includes('data.js?v=7'));
     assert.equal((html.match(/class="news-row"/g) || []).length, 4);
     const news = html.match(/<section[^>]*id="news"[\s\S]*?<\/section>/)[0];
-    for (const p of audit.added) assert.ok(!plain(news).includes(p.title));
+    for (const p of remainingAdded) assert.ok(!plain(news).includes(p.title));
   });
 }
