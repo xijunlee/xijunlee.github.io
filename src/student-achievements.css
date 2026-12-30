@@ -1,0 +1,12 @@
+/* Keep student outcomes readable within the existing homepage feature card. */
+.student-achievement-expanded{display:flex;flex-direction:column;align-items:flex-start}
+.student-achievement-expanded .student-achievement-list{display:grid;align-self:stretch;gap:.625rem;list-style:none;margin:1rem 0 0;padding:1rem 0 0;border-top:1px solid #cddfda}
+.student-achievement-list li{min-width:0}
+.student-achievement-list span{display:block;font-size:.75rem;line-height:1.45;letter-spacing:.035em;color:#6c8790}
+.student-achievement-list strong{display:block;margin-top:.125rem;font-size:.875rem;line-height:1.5;font-weight:600;color:var(--ink)}
+.student-achievement-expanded .text-link{margin-top:auto;padding-top:1rem}
+@media(max-width:680px){
+  .student-achievement-expanded .achievement-symbol{top:1.25rem;right:1.125rem;font-size:3rem}
+  .student-achievement-expanded h3{margin-top:1rem}
+  .student-achievement-expanded .student-achievement-list{gap:.75rem}
+}
