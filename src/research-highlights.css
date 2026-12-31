@@ -1,0 +1,18 @@
+/* Give the multi-year research summary room within the three homepage highlights. */
+.highlights-refined .highlight{min-width:0;align-items:flex-start}
+.highlights-refined .highlight>div{min-width:0}
+.research-highlight>div{flex:1}
+.research-highlight .arrow{margin-left:0}
+.research-highlight-years{display:grid;gap:.375rem;margin:.625rem 0 0}
+.research-highlight-years>div{display:grid;grid-template-columns:2.25rem minmax(0,1fr);gap:.625rem;align-items:baseline}
+.research-highlight-years dt{font:500 .75rem/1.6 var(--mono);color:var(--muted)}
+.research-highlight-years dd{min-width:0;margin:0;font-size:.8125rem;line-height:1.55;font-weight:550;color:var(--ink)}
+.research-highlight-years .research-highlight-note{display:block;font-size:.75rem;line-height:1.5;font-weight:400;color:var(--muted)}
+@media(min-width:1001px){
+  .highlights-refined{grid-template-columns:minmax(0,1.15fr) minmax(0,1.5fr) minmax(0,1.1fr);gap:.875rem}
+}
+@media(min-width:681px) and (max-width:1000px){
+  .highlights-refined{grid-template-columns:1fr}
+  .research-highlight-years{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1rem}
+  .research-highlight-years>div{grid-template-columns:minmax(0,1fr);gap:.125rem;align-content:start}
+}
