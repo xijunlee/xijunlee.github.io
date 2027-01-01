@@ -22,8 +22,8 @@ test('Scholar audit covers the complete profile and accounts for every preprint 
   assert.equal(audit.added.length, 9);
   assert.equal(audit.added.filter(p => p.id).length, 8);
   assert.equal(audit.preprintCandidates, audit.added.length + audit.alreadyPresent.length + audit.alreadyAccepted.length);
-  assert.equal(papers.length, 61);
-  assert.equal(papers.filter(p => p.venue === 'Preprint').length, 19);
+  assert.equal(papers.length, 62);
+  assert.equal(papers.filter(p => p.venue === 'Preprint').length, 20);
   assert.equal(new Set(papers.map(p => p.id)).size, papers.length);
   const vla = papers.filter(p => p.title === audit.alreadyAccepted[0].title);
   assert.equal(vla.length, 1);
@@ -55,18 +55,20 @@ for (const [page, language] of [['archive-zh.html', 'zh'], ['archive.html', 'en'
     const html = read(page);
     const preprints = section(html, 'Preprint');
     const entries = [...preprints.matchAll(/<li><p>([\s\S]*?)<\/p>\s*<\/li>/g)].map(m => m[1]);
-    assert.equal(entries.length, 19);
+    assert.equal(entries.length, 20);
     assert.ok(!preprints.includes(promotedTitle));
+    const auditedEntries = entries.filter(entry => remainingAdded.some(expected => plain(entry).includes(expected.title)));
+    assert.equal(auditedEntries.length, remainingAdded.length);
     for (const [i, expected] of remainingAdded.entries()) {
-      assert.ok(plain(entries[i]).includes(expected.title));
-      assert.ok(entries[i].includes(`<span class="preprint-year">${expected.year}</span>`));
-      assert.ok(entries[i].includes(`href="${expected.url}" target="_blank" rel="noopener noreferrer"`));
+      assert.ok(plain(auditedEntries[i]).includes(expected.title));
+      assert.ok(auditedEntries[i].includes(`<span class="preprint-year">${expected.year}</span>`));
+      assert.ok(auditedEntries[i].includes(`href="${expected.url}" target="_blank" rel="noopener noreferrer"`));
     }
     for (const oldId of ['2201.06216', '2303.08066', '24566554', '2211.08251', '2201.06213', '2309.03208', '2310.14161', '2203.04755', '2203.02878', '2202.01256', '347211']) {
       assert.ok(preprints.includes(oldId), oldId);
     }
     const news = section(html, 'News');
-    assert.equal((news.match(/<li>/g) || []).length, 24);
+    assert.equal((news.match(/<li>/g) || []).length, 25);
     for (const paper of remainingAdded) assert.ok(!plain(news).includes(paper.title));
   });
 }
@@ -94,7 +96,7 @@ for (const language of ['zh', 'en']) {
     assert.match(status.textContent, /25/);
     assert.ok(list.innerHTML.includes(promotedTitle));
     buttons.find(b => b.dataset.filter === 'other').click();
-    assert.match(status.textContent, /27/);
+    assert.match(status.textContent, /28/);
     assert.ok(!list.innerHTML.includes(promotedTitle));
     for (const p of remainingAdded) {
       assert.ok(list.innerHTML.includes(p.title));
@@ -103,10 +105,10 @@ for (const language of ['zh', 'en']) {
     }
     assert.ok(list.innerHTML.includes(language === 'zh' ? '预印本 / 技术报告' : 'Preprint / technical report'));
     buttons.find(b => b.dataset.filter === 'all').click();
-    assert.match(status.textContent, /61/);
+    assert.match(status.textContent, /62/);
     const html = read(language === 'zh' ? 'index.html' : 'en.html');
-    assert.ok(html.includes(language === 'zh' ? '另有 19 篇预印本与技术报告' : 'Plus 19 preprints and technical reports'));
-    assert.ok(html.includes('data.js?v=7'));
+    assert.ok(html.includes(language === 'zh' ? '另有 20 篇预印本与技术报告' : 'Plus 20 preprints and technical reports'));
+    assert.ok(html.includes('data.js?v=8'));
     assert.equal((html.match(/class="news-row"/g) || []).length, 4);
     const news = html.match(/<section[^>]*id="news"[\s\S]*?<\/section>/)[0];
     for (const p of remainingAdded) assert.ok(!plain(news).includes(p.title));

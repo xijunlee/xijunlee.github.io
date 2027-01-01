@@ -86,6 +86,7 @@ venue_ranks = {
 }
 venue_names = list(venue_ranks) + ['IEEE Access', 'SIGMOD', 'Machine Intelligence Research', 'TAES', 'Complex & Intelligent Systems', 'AAAI']
 descriptions = {
+    'TRACE: Behavior-Guided Design and Cross-Problem Reuse of MILP Solver Strategies': '利用执行轨迹联合改进求解器配置与决策规则，并在不同 MILP 问题间复用策略。',
     'Evidence-Constrained Agentic Workflow for Fault-Pair Localization in Controlled Spacecraft Simulations': '以证据约束的智能体工作流辅助受控离线航天器仿真中的故障对定位。',
     'STRCMP: Integrating Graph Structural Priors with Language Models for Combinatorial Optimization': '将图结构先验与语言模型结合，用于组合优化问题求解。',
     'Differentiable Integer Linear Programming': '探索可微整数线性规划，将优化问题与学习过程相连接。',
@@ -94,6 +95,7 @@ descriptions = {
     'Characterizing Vision-Language-Action Models across XPUs: Constraints and Acceleration for On-Robot Deployment': '分析视觉—语言—动作模型在异构计算平台上的约束与具身系统部署加速。',
 }
 descriptions_en = {
+    'TRACE: Behavior-Guided Design and Cross-Problem Reuse of MILP Solver Strategies': 'Uses execution traces to jointly refine solver settings and decision rules and reuse strategies across MILP problem classes.',
     'Evidence-Constrained Agentic Workflow for Fault-Pair Localization in Controlled Spacecraft Simulations': 'Evidence-constrained agentic workflow for fault-pair localization in controlled offline spacecraft simulations.',
     'STRCMP: Integrating Graph Structural Priors with Language Models for Combinatorial Optimization': 'Combines graph structural priors with language models for combinatorial optimization.',
     'Differentiable Integer Linear Programming': 'Connects integer linear programming with learning through differentiable optimization.',
@@ -169,10 +171,13 @@ for i, markup in enumerate(entries('Preprint'), 101):
     else:
         authors_html, title_html = '', head
     links = [{'href': unescape(h), 'label': text(l)} for h, l in re.findall(r'<a\s+href="([^"]+)"[^>]*>(.*?)</a>', markup, re.S)]
-    papers.append({'id': i, 'title': text(title_html).rstrip(' .'), 'authors_html': authors_html,
+    title = text(title_html).rstrip(' .')
+    papers.append({'id': i, 'title': title, 'authors_html': authors_html,
                    'venue': 'Preprint', 'year': year, 'rank': 'other', 'note': '预印本 / 技术报告',
-                   'links': links, 'spotlight': False, 'description': '',
-                   'description_en': '',
+                   'links': links, 'spotlight': False,
+                   'corresponding': bool(re.search(r'(?:Xijun Li|Li Xijun|李希君)</b>\s*<sup\b[^>]*>#</sup>', authors_html)),
+                   'description': descriptions.get(title, ''),
+                   'description_en': descriptions_en.get(title, ''),
                    'search': plain, 'type': 'preprint'})
 
 def paper_html(p, lang='zh'):
@@ -277,9 +282,9 @@ english=english.replace('{{GRANT_PREVIEW_EN}}',grants_en).replace('{{PATENT_PREV
 (OUT/'en.html').write_text(english, encoding='utf-8')
 client_data = {'papers': [{key: value for key, value in paper.items() if key != 'type'} for paper in papers]}
 (OUT/'data.js').write_text('window.ACADEMIC_DATA = '+json.dumps(client_data,ensure_ascii=False,separators=(',', ':')).replace('</','<\\/')+';\n', encoding='utf-8')
-index=index.replace('<script src="app.js" defer></script>', '<script src="data.js?v=7" defer></script>\n  <script src="app.js?v=3" defer></script>')
+index=index.replace('<script src="app.js" defer></script>', '<script src="data.js?v=8" defer></script>\n  <script src="app.js?v=3" defer></script>')
 (OUT/'index.html').write_text(index, encoding='utf-8')
-english=english.replace('<script src="app.js" defer></script>', '<script src="data.js?v=7" defer></script>\n  <script src="app.js?v=3" defer></script>')
+english=english.replace('<script src="app.js" defer></script>', '<script src="data.js?v=8" defer></script>\n  <script src="app.js?v=3" defer></script>')
 (OUT/'en.html').write_text(english, encoding='utf-8')
 
 # Archive content lives in content/archive-en.html and content/archive-zh.html.

@@ -21,10 +21,10 @@ for (const [home, archive, category, message] of [
     assert.ok(row.includes(`<span class="news-category">${category}</span>`));
     assert.equal(plain(row.match(/<p>([\s\S]*?)<\/p>/)[1]), message);
     assert.ok(row.includes(`href="${url}" target="_blank" rel="noopener noreferrer"`));
-    assert.ok(html.includes(home === 'index.html' ? '全部 24 条动态' : 'All 24 updates'));
+    assert.ok(html.includes(home === 'index.html' ? '全部 25 条动态' : 'All 25 updates'));
     const archiveNews = read(archive).match(/<section[^>]*data-archive-key="News"[\s\S]*?<\/section>/)[0];
     const items = [...archiveNews.matchAll(/<li><p>([\s\S]*?)<\/p>\s*<\/li>/g)].map(m => m[1]);
-    assert.equal(items.length, 24);
+    assert.equal(items.length, 25);
     const item = items.find(entry => entry.includes('[11-08-2026]'));
     assert.ok(plain(item).startsWith(`[11-08-2026] ${message}`));
     assert.ok(item.includes(`href="${url}" target="_blank" rel="noopener noreferrer"`));
